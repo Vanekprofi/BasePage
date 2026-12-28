@@ -1,20 +1,35 @@
+import pytest
 from pages.product_page import ProductPage
 
 
-def test_guest_can_add_product_to_basket(browser):
-    link = "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=newYear2019"
-
+@pytest.mark.parametrize(
+    "link",
+    [
+        "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer0",
+        "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer1",
+        "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer2",
+        pytest.param(
+            "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer3",
+            marks=pytest.mark.xfail(reason="Баг: цена в сообщении корзины не совпадает с ценой на странице"),
+        ),
+        "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer4",
+        "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer5",
+        "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer6",
+        "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer7",
+        "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer8",
+        "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer9",
+    ],
+)
+def test_guest_can_add_product_to_basket(browser, link):
     page = ProductPage(browser, link)
     page.open()
     page.should_be_product_page()
 
-    page.add_to_basket()                 # клик → появляется alert с капчей
-    page.solve_quiz_and_get_code()       # решаем промо → цена на странице актуализируется
+    page.add_to_basket()
+    page.solve_quiz_and_get_code()
 
-    # берём ДАННЫЕ с той же страницы, а не хардкод
     expected_product_name = page.get_product_name()
     expected_product_price = page.get_product_price()
 
-    # проверяем, что в сообщении корзины именно эти значения
     page.should_be_product_name_in_message(expected_product_name)
     page.should_be_product_price_in_message(expected_product_price)
